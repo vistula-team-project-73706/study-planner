@@ -121,5 +121,6 @@ _Add screenshots of the finished application._
 
 | Name | Student ID | GitHub | Responsible for |
 |---|---|---|---|
-| Aron Palamoottil Biju | 73706 | [vistula-team-project-73706](https://github.com/vistula-team-project-73706) | Project setup, database, accounts and login, tasks, deployment |
-| Manuel Vazhakal | 74143 | [Manuel-Vazhakal-74143](https://github.com/Manuel-Vazhakal-74143) | Courses, search and filters, dashboard, diagrams and screenshots (in progress) |
+| Aron Palamoottil Biju | 73706 | [vistula-team-project-73706](https://github.com/vistula-team-project-73706) | Project setup, database, accounts and login, tasks, study time, deployment files |
+| Manuel Vazhakal | 74143 | [Manuel-Vazhakal-74143](https://github.com/Manuel-Vazhakal-74143) | Courses, search and filters (in progress) |
+| Jishnu Krishna Menon | 72987 | [jkmenon72987](https://github.com/jkmenon72987) | Dashboard, diagrams and screenshots (in progress) |
