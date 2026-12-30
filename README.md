@@ -157,7 +157,7 @@ Errors use 400 (invalid data), 401 (not logged in), 403 (missing CSRF token),
 
 ## Deployment
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The application runs locally. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) describes how it could be put online.
 
 ## Screenshots
 
@@ -184,5 +184,5 @@ The tasks in the screenshots are made up.
 | Name | Student ID | GitHub | Responsible for |
 |---|---|---|---|
 | Aron Palamoottil Biju | 73706 | [vistula-team-project-73706](https://github.com/vistula-team-project-73706) | Project setup, database, accounts and login, tasks, study time, deployment files |
-| Manuel Vazhakal | 74143 | [Manuel-Vazhakal-74143](https://github.com/Manuel-Vazhakal-74143) | Courses, search and filters (in progress) |
+| Manuel Vazhakal | 74143 | [Manuel-Vazhakal-74143](https://github.com/Manuel-Vazhakal-74143) | Courses, search and filters |
 | Jishnu Krishna Menon | 72987 | [jkmenon72987](https://github.com/jkmenon72987) | Dashboard, diagrams and screenshots |

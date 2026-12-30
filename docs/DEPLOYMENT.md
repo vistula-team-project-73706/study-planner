@@ -1,6 +1,7 @@
 # Deployment
 
-The application runs on Render (Docker) and the PostgreSQL database runs on Neon.
+The application is not deployed publicly at the moment. This is an optional way to put it online,
+with the application on Render (Docker) and the PostgreSQL database on Neon.
 
 1. In Neon, create a project in a European region if one is offered. Open **Connect**,
    turn connection pooling off and note the host, database, username and password.
