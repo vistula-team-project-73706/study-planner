@@ -17,7 +17,7 @@ The `task` package is a good example to follow for every step.
 
 ## Part 1: Courses (`feature/courses`)
 
-1. Create `V2__create_courses.sql` next to `V1`. Never change `V1`.
+1. Create `V3__create_courses.sql` next to `V1` and `V2`. Never change `V1` or `V2`.
    - Table `courses`: `id`, `user_id`, `name` (required, up to 100 characters).
    - Add an optional column `course_id` to `tasks`, with `ON DELETE SET NULL`.
 2. Create a `course` package with the same kinds of classes as the `task` package.

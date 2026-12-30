@@ -2,7 +2,7 @@
 
 A web application that helps students keep track of their study tasks and deadlines.
 
-- **Application:** _add the public URL after deployment_
+- **Application:** runs locally, see [Run locally](#run-locally)
 - **Repository:** <https://github.com/vistula-team-project-73706/study-planner>
 
 ## Features
@@ -10,6 +10,7 @@ A web application that helps students keep track of their study tasks and deadli
 - Create an account, log in and log out
 - Add, edit, finish and delete tasks
 - Set a deadline, priority and status
+- Estimate the study time of a task and see the total time left
 - See the nearest deadlines first, with overdue tasks marked
 - Each user can access only their own tasks
 
@@ -88,10 +89,12 @@ Example body for creating or updating a task:
   "description": "Add the test results",
   "dueDate": "2027-01-15",
   "priority": "HIGH",
-  "status": "TODO"
+  "status": "TODO",
+  "estimatedHours": 3
 }
 ```
 
+`description`, `dueDate` and `estimatedHours` (1-100) are optional.
 Priority: `LOW`, `MEDIUM`, `HIGH`. Status: `TODO`, `IN_PROGRESS`, `DONE`.
 
 Example error:
