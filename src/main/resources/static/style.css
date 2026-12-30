@@ -85,3 +85,10 @@ button.danger { color: #b42318; background: white; border-color: #b42318; }
   padding: 8px 0;
   border-top: 1px solid #d5dce3;
 }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.numbers p { margin: 0 0 12px; color: #52606d; }
+.numbers strong { display: block; font-size: 1.6rem; color: #1f2933; }
+.numbers strong.overdue { color: #b42318; }
+progress { width: 100%; height: 16px; accent-color: #1d4e89; }
+#progress-text { margin: 4px 0 0; }
+#course-counts { padding-left: 20px; margin: 12px 0 0; overflow-wrap: anywhere; }
