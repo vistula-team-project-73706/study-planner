@@ -11,4 +11,5 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/study-planner-1.0.0.jar app.jar
 USER 1000
-CMD ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
+# Low memory settings, because free hosting gives the application only 512 MB.
+CMD ["java", "-XX:+UseSerialGC", "-Xmx200m", "-Xss512k", "-jar", "app.jar"]
