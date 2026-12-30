@@ -42,6 +42,7 @@ public class TaskService {
     }
 
     public TaskResponse update(Long id, TaskRequest request, String username) {
+        // The changed task is saved automatically when the transaction ends.
         Task task = getOwnTask(id, username);
         copyFields(request, task, username);
         return TaskResponse.from(task);
