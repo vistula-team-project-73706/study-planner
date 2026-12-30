@@ -1,0 +1,63 @@
+package com.studyplanner.task;
+
+import com.studyplanner.error.NotFoundException;
+import com.studyplanner.user.User;
+import com.studyplanner.user.UserRepository;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class TaskService {
+
+    private final TaskRepository tasks;
+    private final UserRepository users;
+
+    public TaskService(TaskRepository tasks, UserRepository users) {
+        this.tasks = tasks;
+        this.users = users;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> findAll(String username) {
+        return tasks.findAllForUser(username).stream().map(TaskResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TaskResponse findOne(Long id, String username) {
+        return TaskResponse.from(getOwnTask(id, username));
+    }
+
+    public TaskResponse create(TaskRequest request, String username) {
+        User user = users.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        Task task = new Task(user);
+        copyFields(request, task);
+        return TaskResponse.from(tasks.save(task));
+    }
+
+    public TaskResponse update(Long id, TaskRequest request, String username) {
+        // The changed task is saved automatically when the transaction ends.
+        Task task = getOwnTask(id, username);
+        copyFields(request, task);
+        return TaskResponse.from(task);
+    }
+
+    public void delete(Long id, String username) {
+        tasks.delete(getOwnTask(id, username));
+    }
+
+    private Task getOwnTask(Long id, String username) {
+        return tasks.findByIdAndUserUsername(id, username)
+                .orElseThrow(() -> new NotFoundException("Task not found"));
+    }
+
+    private void copyFields(TaskRequest request, Task task) {
+        task.setTitle(request.title().trim());
+        task.setDescription(request.description());
+        task.setDueDate(request.dueDate());
+        task.setPriority(request.priority());
+        task.setStatus(request.status());
+    }
+}
