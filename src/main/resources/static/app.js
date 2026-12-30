@@ -6,8 +6,8 @@ const authForm = byId("auth-form");
 const courseForm = byId("course-form");
 const taskForm = byId("task-form");
 
-let editedCourseId = null;
-let editedTaskId = null;
+let editedCourseId = null; // null means that the form creates a new course
+let editedTaskId = null; // null means that the form creates a new task
 
 // ---------- Communication with the REST API ----------
 
@@ -38,6 +38,7 @@ async function api(method, path, body) {
   return data;
 }
 
+// Runs an action and shows its error, if there is one, at the top of the page.
 async function run(action) {
   byId("message").hidden = true;
   try {
@@ -101,8 +102,88 @@ authForm.addEventListener("submit", (event) => {
 byId("logout-button").addEventListener("click", () => run(async () => {
   await api("POST", "/api/auth/logout");
   showLogin();
+  // Logout removes the CSRF cookie. Any GET request brings a new one for the next login.
   await api("GET", "/api/health");
 }));
+
+// ---------- Courses ----------
+
+async function loadCourses() {
+  const courses = await api("GET", "/api/courses");
+  byId("course-list").replaceChildren(...courses.map(createCourseElement));
+  byId("empty-courses").hidden = courses.length > 0;
+  updateCourseSelect(courses);
+}
+
+function updateCourseSelect(courses) {
+  const select = taskForm.courseId;
+  const previous = select.value;
+  select.replaceChildren(createElement("option", "No course"));
+  select.firstChild.value = "";
+  for (const course of courses) {
+    const option = createElement("option", course.name);
+    option.value = String(course.id);
+    select.append(option);
+  }
+  select.value = previous;
+}
+
+function createCourseElement(course) {
+  const item = createElement("li", "");
+  item.append(createElement("span", course.name));
+  const buttons = createElement("div", "", "buttons");
+  buttons.append(
+    createButton("Edit", "secondary", () => editCourse(course)),
+    createButton("Delete", "danger", () => deleteCourse(course)));
+  item.append(buttons);
+  return item;
+}
+
+courseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const course = { name: courseForm.name.value };
+  run(async () => {
+    if (editedCourseId === null) {
+      await api("POST", "/api/courses", course);
+    } else {
+      await api("PUT", `/api/courses/${editedCourseId}`, course);
+    }
+    resetCourseForm();
+    await loadCourses();
+    await loadTasks();
+  });
+});
+
+function editCourse(course) {
+  editedCourseId = course.id;
+  courseForm.name.value = course.name;
+  byId("course-form-title").textContent = "Edit course";
+  byId("cancel-course-edit").hidden = false;
+  courseForm.name.focus();
+}
+
+function resetCourseForm() {
+  editedCourseId = null;
+  courseForm.reset();
+  byId("course-form-title").textContent = "Courses";
+  byId("cancel-course-edit").hidden = true;
+}
+
+byId("cancel-course-edit").addEventListener("click", resetCourseForm);
+
+function deleteCourse(course) {
+  if (!confirm(`Delete course "${course.name}"? Its tasks will be kept.`)) {
+    return;
+  }
+  run(async () => {
+    await api("DELETE", `/api/courses/${course.id}`);
+    if (editedCourseId === course.id) {
+      resetCourseForm();
+    }
+    await loadCourses();
+    await loadTasks();
+  });
+}
 
 // ---------- Tasks ----------
 
@@ -121,6 +202,7 @@ function showTimeLeft(tasks) {
   byId("time-left").hidden = hours === 0;
 }
 
+// textContent is used instead of innerHTML, so text typed by users is never run as HTML.
 function createElement(tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
