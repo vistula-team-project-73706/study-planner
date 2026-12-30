@@ -2,7 +2,7 @@
 
 | Person | Parts |
 |---|---|
-| Manuel | Fix the courses page, then Part 2 |
+| Manuel | Part 1 (finished), Part 2 |
 | Jishnu | Parts 3 and 4 |
 
 Manuel and Jishnu can work at the same time. Use one branch and one Pull Request for each part.
@@ -22,9 +22,7 @@ The `task` package is a good example to follow for every step.
 
 ## Part 1: Courses (`feature/courses`) - Manuel
 
-The backend is finished. The page still needs a fix on the branch `fix/courses-page`:
-`resetCourseForm()` and `loadCourses()` are missing in `app.js`, together with the code that
-saves, edits and deletes courses and fills the course list in the task form.
+This part is finished and merged.
 
 1. Create `V3__create_courses.sql` next to `V1` and `V2`. Never change `V1` or `V2`.
    - Table `courses`: `id`, `user_id`, `name` (required, up to 100 characters).
