@@ -73,6 +73,9 @@ async function showApp(username) {
   byId("auth-section").hidden = true;
   byId("app-section").hidden = false;
   byId("user-area").hidden = false;
+  byId("filter-search").value = "";
+  byId("filter-status").value = "";
+  byId("filter-course").value = "";
   resetCourseForm();
   resetTaskForm();
   await loadCourses();
@@ -115,17 +118,23 @@ async function loadCourses() {
   updateCourseSelect(courses);
 }
 
-function updateCourseSelect(courses) {
-  const select = taskForm.courseId;
+function fillCourseSelect(select, emptyLabel, courses) {
   const previous = select.value;
-  select.replaceChildren(createElement("option", "No course"));
+  select.replaceChildren(createElement("option", emptyLabel));
   select.firstChild.value = "";
   for (const course of courses) {
     const option = createElement("option", course.name);
     option.value = String(course.id);
     select.append(option);
   }
-  select.value = previous;
+  if (courses.some((course) => String(course.id) === previous)) {
+    select.value = previous;
+  }
+}
+
+function updateCourseSelect(courses) {
+  fillCourseSelect(taskForm.courseId, "No course", courses);
+  fillCourseSelect(byId("filter-course"), "All courses", courses);
 }
 
 function createCourseElement(course) {
@@ -188,11 +197,26 @@ function deleteCourse(course) {
 // ---------- Tasks ----------
 
 async function loadTasks() {
-  const tasks = await api("GET", "/api/tasks");
+  const params = new URLSearchParams();
+  const search = byId("filter-search").value.trim();
+  const status = byId("filter-status").value;
+  const courseId = byId("filter-course").value;
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+  if (courseId) params.set("courseId", courseId);
+
+  const query = params.toString();
+  const tasks = await api("GET", query ? `/api/tasks?${query}` : "/api/tasks");
   byId("task-list").replaceChildren(...tasks.map(createTaskElement));
-  byId("empty-message").hidden = tasks.length > 0;
+  const empty = byId("empty-message");
+  empty.textContent = query ? "No matching tasks." : "No tasks yet. Add your first one above.";
+  empty.hidden = tasks.length > 0;
   showTimeLeft(tasks);
 }
+
+byId("filter-search").addEventListener("input", () => run(loadTasks));
+byId("filter-status").addEventListener("change", () => run(loadTasks));
+byId("filter-course").addEventListener("change", () => run(loadTasks));
 
 function showTimeLeft(tasks) {
   const hours = tasks

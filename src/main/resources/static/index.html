@@ -95,6 +95,24 @@
 
       <section>
         <h2>My tasks</h2>
+        <div class="row" id="filters">
+          <label>Search
+            <input id="filter-search" type="search" placeholder="Title or description">
+          </label>
+          <label>Status
+            <select id="filter-status">
+              <option value="">All statuses</option>
+              <option value="TODO">To do</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="DONE">Done</option>
+            </select>
+          </label>
+          <label>Course
+            <select id="filter-course">
+              <option value="">All courses</option>
+            </select>
+          </label>
+        </div>
         <p id="time-left" hidden></p>
         <p id="empty-message" hidden>No tasks yet. Add your first one above.</p>
         <ul id="task-list"></ul>

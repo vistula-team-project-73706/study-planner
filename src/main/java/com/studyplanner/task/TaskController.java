@@ -17,8 +17,12 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskResponse> findAll(Principal principal) {
-        return taskService.findAll(principal.getName());
+    public List<TaskResponse> findAll(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(required = false) Long courseId,
+            Principal principal) {
+        return taskService.findAll(principal.getName(), search, status, courseId);
     }
 
     @GetMapping("/{id}")
