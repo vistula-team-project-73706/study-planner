@@ -50,6 +50,9 @@
             <label>Deadline
               <input name="dueDate" type="date">
             </label>
+            <label>Study time (hours)
+              <input name="estimatedHours" type="number" min="1" max="100">
+            </label>
             <label>Priority
               <select name="priority">
                 <option value="LOW">Low</option>
@@ -74,6 +77,7 @@
 
       <section>
         <h2>My tasks</h2>
+        <p id="time-left" hidden></p>
         <p id="empty-message" hidden>No tasks yet. Add your first one above.</p>
         <ul id="task-list"></ul>
       </section>

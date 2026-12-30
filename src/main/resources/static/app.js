@@ -107,6 +107,15 @@ async function loadTasks() {
   const tasks = await api("GET", "/api/tasks");
   byId("task-list").replaceChildren(...tasks.map(createTaskElement));
   byId("empty-message").hidden = tasks.length > 0;
+  showTimeLeft(tasks);
+}
+
+function showTimeLeft(tasks) {
+  const hours = tasks
+    .filter((task) => task.status !== "DONE")
+    .reduce((sum, task) => sum + (task.estimatedHours ?? 0), 0);
+  byId("time-left").textContent = `Study time left: ${hours} h`;
+  byId("time-left").hidden = hours === 0;
 }
 
 // textContent is used instead of innerHTML, so text typed by users is never run as HTML.
@@ -146,6 +155,10 @@ function createTaskElement(task) {
       `Deadline: ${task.dueDate}${overdue ? " (overdue)" : ""}`, overdue ? "overdue" : "details"));
   }
 
+  if (task.estimatedHours) {
+    item.append(createElement("p", `Study time: ${task.estimatedHours} h`, "details"));
+  }
+
   const buttons = createElement("div", "", "buttons");
   if (!done) {
     buttons.append(createButton("Mark as done", "", () => markAsDone(task)));
@@ -165,6 +178,7 @@ taskForm.addEventListener("submit", (event) => {
     dueDate: taskForm.dueDate.value || null,
     priority: taskForm.priority.value,
     status: taskForm.status.value,
+    estimatedHours: taskForm.estimatedHours.value ? Number(taskForm.estimatedHours.value) : null,
   };
   run(async () => {
     if (editedTaskId === null) {
@@ -184,6 +198,7 @@ function editTask(task) {
   taskForm.dueDate.value = task.dueDate ?? "";
   taskForm.priority.value = task.priority;
   taskForm.status.value = task.status;
+  taskForm.estimatedHours.value = task.estimatedHours ?? "";
   byId("form-title").textContent = "Edit task";
   byId("cancel-edit").hidden = false;
   taskForm.title.focus();
