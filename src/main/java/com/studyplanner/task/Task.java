@@ -1,5 +1,6 @@
 package com.studyplanner.task;
 
+import com.studyplanner.course.Course;
 import com.studyplanner.user.User;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -15,6 +16,10 @@ public class Task {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id")
+    private Course course;
 
     private String title;
 
@@ -39,6 +44,9 @@ public class Task {
     }
 
     public Long getId() { return id; }
+
+    public Course getCourse() { return course; }
+    public void setCourse(Course course) { this.course = course; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
