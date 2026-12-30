@@ -65,6 +65,7 @@ function showLogin() {
   byId("app-section").hidden = true;
   byId("user-area").hidden = true;
   byId("course-list").replaceChildren();
+  byId("course-counts").replaceChildren();
   byId("task-list").replaceChildren();
 }
 
@@ -185,13 +186,35 @@ function deleteCourse(course) {
   });
 }
 
+// ---------- Dashboard ----------
+
+async function loadDashboard() {
+  const dashboard = await api("GET", "/api/dashboard");
+  byId("all-tasks").textContent = dashboard.allTasks;
+  byId("finished-tasks").textContent = dashboard.finishedTasks;
+  byId("overdue-tasks").textContent = dashboard.overdueTasks;
+  byId("overdue-tasks").className = dashboard.overdueTasks > 0 ? "overdue" : "";
+
+  // Without tasks the progress is 0, because dividing by 0 is not possible.
+  const percent = dashboard.allTasks === 0
+    ? 0
+    : Math.round(dashboard.finishedTasks / dashboard.allTasks * 100);
+  byId("progress-bar").value = percent;
+  byId("progress-text").textContent = `${percent}% of tasks finished`;
+
+  byId("course-counts").replaceChildren(...dashboard.courses.map((course) =>
+    createElement("li", `${course.courseName}: ${course.taskCount}`)));
+}
+
 // ---------- Tasks ----------
 
+// Called after every change of a task or course, so the dashboard is updated here too.
 async function loadTasks() {
   const tasks = await api("GET", "/api/tasks");
   byId("task-list").replaceChildren(...tasks.map(createTaskElement));
   byId("empty-message").hidden = tasks.length > 0;
   showTimeLeft(tasks);
+  await loadDashboard();
 }
 
 function showTimeLeft(tasks) {
