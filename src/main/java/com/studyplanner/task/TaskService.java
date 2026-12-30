@@ -1,5 +1,7 @@
 package com.studyplanner.task;
 
+import com.studyplanner.course.Course;
+import com.studyplanner.course.CourseRepository;
 import com.studyplanner.error.NotFoundException;
 import com.studyplanner.user.User;
 import com.studyplanner.user.UserRepository;
@@ -13,10 +15,12 @@ public class TaskService {
 
     private final TaskRepository tasks;
     private final UserRepository users;
+    private final CourseRepository courses;
 
-    public TaskService(TaskRepository tasks, UserRepository users) {
+    public TaskService(TaskRepository tasks, UserRepository users, CourseRepository courses) {
         this.tasks = tasks;
         this.users = users;
+        this.courses = courses;
     }
 
     @Transactional(readOnly = true)
@@ -33,14 +37,13 @@ public class TaskService {
         User user = users.findByUsername(username)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         Task task = new Task(user);
-        copyFields(request, task);
+        copyFields(request, task, username);
         return TaskResponse.from(tasks.save(task));
     }
 
     public TaskResponse update(Long id, TaskRequest request, String username) {
-        // The changed task is saved automatically when the transaction ends.
         Task task = getOwnTask(id, username);
-        copyFields(request, task);
+        copyFields(request, task, username);
         return TaskResponse.from(task);
     }
 
@@ -53,12 +56,18 @@ public class TaskService {
                 .orElseThrow(() -> new NotFoundException("Task not found"));
     }
 
-    private void copyFields(TaskRequest request, Task task) {
+    private void copyFields(TaskRequest request, Task task, String username) {
         task.setTitle(request.title().trim());
         task.setDescription(request.description());
         task.setDueDate(request.dueDate());
         task.setPriority(request.priority());
         task.setStatus(request.status());
         task.setEstimatedHours(request.estimatedHours());
+        Course course = null;
+        if (request.courseId() != null) {
+            course = courses.findByIdAndUserUsername(request.courseId(), username)
+                    .orElseThrow(() -> new NotFoundException("Course not found"));
+        }
+        task.setCourse(course);
     }
 }

@@ -26,5 +26,7 @@ public record TaskRequest(
 
         @Min(value = 1, message = "Estimated time must be at least 1 hour")
         @Max(value = 100, message = "Estimated time can be at most 100 hours")
-        Integer estimatedHours) {
+        Integer estimatedHours,
+
+        Long courseId) {
 }

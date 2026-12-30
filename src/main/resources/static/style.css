@@ -74,3 +74,14 @@ button.danger { color: #b42318; background: white; border-color: #b42318; }
 #task-list p { margin: 4px 0; overflow-wrap: anywhere; white-space: pre-line; }
 #task-list li.done h3 { text-decoration: line-through; color: #52606d; }
 .overdue { color: #b42318; font-weight: 600; }
+.course-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.course-row input { flex: 1; min-width: 180px; margin-top: 0; }
+#course-list { padding: 0; margin: 12px 0 0; list-style: none; }
+#course-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #d5dce3;
+}

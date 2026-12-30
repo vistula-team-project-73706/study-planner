@@ -3,9 +3,11 @@ const STATUS_LABELS = { TODO: "To do", IN_PROGRESS: "In progress", DONE: "Done" 
 
 const byId = (id) => document.getElementById(id);
 const authForm = byId("auth-form");
+const courseForm = byId("course-form");
 const taskForm = byId("task-form");
 
-let editedTaskId = null; // null means that the form creates a new task
+let editedCourseId = null;
+let editedTaskId = null;
 
 // ---------- Communication with the REST API ----------
 
@@ -36,7 +38,6 @@ async function api(method, path, body) {
   return data;
 }
 
-// Runs an action and shows its error, if there is one, at the top of the page.
 async function run(action) {
   byId("message").hidden = true;
   try {
@@ -62,6 +63,7 @@ function showLogin() {
   byId("auth-section").hidden = false;
   byId("app-section").hidden = true;
   byId("user-area").hidden = true;
+  byId("course-list").replaceChildren();
   byId("task-list").replaceChildren();
 }
 
@@ -70,7 +72,9 @@ async function showApp(username) {
   byId("auth-section").hidden = true;
   byId("app-section").hidden = false;
   byId("user-area").hidden = false;
+  resetCourseForm();
   resetTaskForm();
+  await loadCourses();
   await loadTasks();
 }
 
@@ -97,7 +101,6 @@ authForm.addEventListener("submit", (event) => {
 byId("logout-button").addEventListener("click", () => run(async () => {
   await api("POST", "/api/auth/logout");
   showLogin();
-  // Logout removes the CSRF cookie. Any GET request brings a new one for the next login.
   await api("GET", "/api/health");
 }));
 
@@ -118,7 +121,6 @@ function showTimeLeft(tasks) {
   byId("time-left").hidden = hours === 0;
 }
 
-// textContent is used instead of innerHTML, so text typed by users is never run as HTML.
 function createElement(tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -145,6 +147,9 @@ function createTaskElement(task) {
 
   const item = createElement("li", "", done ? "done" : "");
   item.append(createElement("h3", task.title));
+  if (task.courseName) {
+    item.append(createElement("p", `Course: ${task.courseName}`, "details"));
+  }
   if (task.description) {
     item.append(createElement("p", task.description));
   }
@@ -154,7 +159,6 @@ function createTaskElement(task) {
     item.append(createElement("p",
       `Deadline: ${task.dueDate}${overdue ? " (overdue)" : ""}`, overdue ? "overdue" : "details"));
   }
-
   if (task.estimatedHours) {
     item.append(createElement("p", `Study time: ${task.estimatedHours} h`, "details"));
   }
@@ -179,6 +183,7 @@ taskForm.addEventListener("submit", (event) => {
     priority: taskForm.priority.value,
     status: taskForm.status.value,
     estimatedHours: taskForm.estimatedHours.value ? Number(taskForm.estimatedHours.value) : null,
+    courseId: taskForm.courseId.value ? Number(taskForm.courseId.value) : null,
   };
   run(async () => {
     if (editedTaskId === null) {
@@ -195,6 +200,7 @@ function editTask(task) {
   editedTaskId = task.id;
   taskForm.title.value = task.title;
   taskForm.description.value = task.description ?? "";
+  taskForm.courseId.value = task.courseId ?? "";
   taskForm.dueDate.value = task.dueDate ?? "";
   taskForm.priority.value = task.priority;
   taskForm.status.value = task.status;

@@ -1,0 +1,8 @@
+package com.studyplanner.course;
+
+public record CourseResponse(Long id, String name) {
+
+    public static CourseResponse from(Course course) {
+        return new CourseResponse(course.getId(), course.getName());
+    }
+}
