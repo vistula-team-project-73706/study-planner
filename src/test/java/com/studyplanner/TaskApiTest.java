@@ -105,6 +105,24 @@ class TaskApiTest {
     }
 
     @Test
+    void savesEstimatedHours() throws Exception {
+        mvc.perform(post("/api/tasks").with(user("anna")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(taskWithHours(3)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estimatedHours").value(3));
+    }
+
+    @Test
+    void estimatedHoursOutsideRangeAreRejected() throws Exception {
+        for (int hours : new int[] {0, 101}) {
+            mvc.perform(post("/api/tasks").with(user("anna")).with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(taskWithHours(hours)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fields.estimatedHours").exists());
+        }
+    }
+
+    @Test
     void unknownPriorityIsRejected() throws Exception {
         mvc.perform(post("/api/tasks").with(user("anna")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -125,8 +143,12 @@ class TaskApiTest {
                 .andExpect(status().isForbidden());
     }
 
+    private String taskWithHours(int hours) {
+        return VALID_TASK.replace("}", ",\"estimatedHours\":" + hours + "}");
+    }
+
     private Long createTask(String username, String title, LocalDate dueDate) {
         return taskService.create(
-                new TaskRequest(title, null, dueDate, Priority.MEDIUM, TaskStatus.TODO), username).id();
+                new TaskRequest(title, null, dueDate, Priority.MEDIUM, TaskStatus.TODO, null), username).id();
     }
 }

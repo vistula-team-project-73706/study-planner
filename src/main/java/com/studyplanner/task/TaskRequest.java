@@ -1,5 +1,7 @@
 package com.studyplanner.task;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -20,5 +22,9 @@ public record TaskRequest(
         Priority priority,
 
         @NotNull(message = "Status is required")
-        TaskStatus status) {
+        TaskStatus status,
+
+        @Min(value = 1, message = "Estimated time must be at least 1 hour")
+        @Max(value = 100, message = "Estimated time can be at most 100 hours")
+        Integer estimatedHours) {
 }

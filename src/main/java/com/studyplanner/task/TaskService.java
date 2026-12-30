@@ -59,5 +59,6 @@ public class TaskService {
         task.setDueDate(request.dueDate());
         task.setPriority(request.priority());
         task.setStatus(request.status());
+        task.setEstimatedHours(request.estimatedHours());
     }
 }
