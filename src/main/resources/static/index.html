@@ -38,6 +38,19 @@
 
     <div id="app-section" hidden>
       <section class="card">
+        <h2 id="course-form-title">Courses</h2>
+        <form id="course-form">
+          <div class="course-row">
+            <input name="name" maxlength="100" placeholder="Course name" required>
+            <button type="submit">Save course</button>
+            <button type="button" id="cancel-course-edit" class="secondary" hidden>Cancel</button>
+          </div>
+        </form>
+        <p id="empty-courses" class="hint" hidden>No courses yet.</p>
+        <ul id="course-list"></ul>
+      </section>
+
+      <section class="card">
         <h2 id="form-title">New task</h2>
         <form id="task-form">
           <label>Title
@@ -47,6 +60,11 @@
             <textarea name="description" maxlength="1000" rows="2"></textarea>
           </label>
           <div class="row">
+            <label>Course
+              <select name="courseId">
+                <option value="">No course</option>
+              </select>
+            </label>
             <label>Deadline
               <input name="dueDate" type="date">
             </label>

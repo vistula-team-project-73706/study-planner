@@ -149,6 +149,6 @@ class TaskApiTest {
 
     private Long createTask(String username, String title, LocalDate dueDate) {
         return taskService.create(
-                new TaskRequest(title, null, dueDate, Priority.MEDIUM, TaskStatus.TODO, null), username).id();
+                new TaskRequest(title, null, dueDate, Priority.MEDIUM, TaskStatus.TODO, null, null), username).id();
     }
 }
