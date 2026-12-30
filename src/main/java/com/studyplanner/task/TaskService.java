@@ -24,8 +24,13 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskResponse> findAll(String username) {
-        return tasks.findAllForUser(username).stream().map(TaskResponse::from).toList();
+    public List<TaskResponse> findAll(String username, String search, TaskStatus status, Long courseId) {
+        String pattern = (search == null || search.isBlank())
+                ? "%"
+                : "%" + search.trim().toLowerCase() + "%";
+        return tasks.findAllForUser(username, pattern, status, courseId).stream()
+                .map(TaskResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -13,9 +13,12 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             SELECT t FROM Task t
             LEFT JOIN FETCH t.course
             WHERE t.user.username = :username
+              AND (LOWER(t.title) LIKE :search OR LOWER(COALESCE(t.description, '')) LIKE :search)
+              AND (:status IS NULL OR t.status = :status)
+              AND (:courseId IS NULL OR t.course.id = :courseId)
             ORDER BY t.dueDate ASC NULLS LAST, t.id ASC
             """)
-    List<Task> findAllForUser(String username);
+    List<Task> findAllForUser(String username, String search, TaskStatus status, Long courseId);
 
     /** Also checks the owner, so users cannot open tasks of other people. */
     Optional<Task> findByIdAndUserUsername(Long id, String username);
